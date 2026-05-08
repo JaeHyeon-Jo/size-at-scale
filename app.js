@@ -104,12 +104,18 @@
 
   function renderIphone(d) {
     const pxPerMM = getPxPerMM();
+    const bezelXmm = (d.w - d.screenW) / 2;
+    const bezelYmm = (d.h - d.screenH) / 2;
+    const bodyRmm = 12;
+    const screenRmm = Math.max(0, bodyRmm - (bezelXmm + bezelYmm) / 2);
     const el = document.createElement("div");
     el.className = "device iphone-body";
     el.style.width = (d.w * pxPerMM) + "px";
     el.style.height = (d.h * pxPerMM) + "px";
+    el.style.padding = (bezelYmm * pxPerMM) + "px " + (bezelXmm * pxPerMM) + "px";
+    el.style.borderRadius = (bodyRmm * pxPerMM) + "px";
     el.innerHTML =
-      '<div class="iphone-screen">' +
+      '<div class="iphone-screen" style="border-radius:' + (screenRmm * pxPerMM) + 'px;">' +
         (d.hasIsland ? '<div class="iphone-island"></div>' : '') +
         '<div class="iphone-label">' + d.display + '"</div>' +
         '<div class="iphone-sub">' + d.name.toUpperCase() + '</div>' +
@@ -119,12 +125,18 @@
 
   function renderIpad(d) {
     const pxPerMM = getPxPerMM();
+    const bezelXmm = (d.w - d.screenW) / 2;
+    const bezelYmm = (d.h - d.screenH) / 2;
+    const bodyRmm = 12;
+    const screenRmm = Math.max(0, bodyRmm - (bezelXmm + bezelYmm) / 2);
     const el = document.createElement("div");
     el.className = "device ipad-body";
     el.style.width = (d.w * pxPerMM) + "px";
     el.style.height = (d.h * pxPerMM) + "px";
+    el.style.padding = (bezelYmm * pxPerMM) + "px " + (bezelXmm * pxPerMM) + "px";
+    el.style.borderRadius = (bodyRmm * pxPerMM) + "px";
     el.innerHTML =
-      '<div class="ipad-screen">' +
+      '<div class="ipad-screen" style="border-radius:' + (screenRmm * pxPerMM) + 'px;">' +
         '<div class="ipad-camera"></div>' +
         '<div class="iphone-label">' + d.display + '"</div>' +
         '<div class="iphone-sub">' + d.name.toUpperCase() + '</div>' +
