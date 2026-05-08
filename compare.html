@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기기 비교 — Size at scale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">Size <em>at scale</em></a>
+    <div class="nav-links">
+      <a href="index.html">홈</a>
+      <a href="iphone.html">iPhone</a>
+      <a href="ipad.html">iPad</a>
+      <a href="macbook.html">MacBook</a>
+      <a href="compare.html" class="active">비교</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header class="page-head">
+    <span class="eyebrow">Side-by-side</span>
+    <h1>나란히 또는 <em>겹쳐서</em> 비교</h1>
+    <p class="lede">두 기기를 골라 실제 크기로 함께 보세요.</p>
+  </header>
+
+  <div class="cal-banner">
+    <span class="cal-banner-text">현재 보정값을 불러옵니다…</span>
+    <a class="cal-banner-link" href="index.html#calibrate">다시 보정하기 →</a>
+  </div>
+
+  <div class="compare-controls" id="compare-controls"></div>
+
+  <div class="view-toggle">
+    <div class="view-toggle-inner">
+      <button data-mode="side" class="active">나란히</button>
+      <button data-mode="overlay">겹쳐 보기</button>
+    </div>
+  </div>
+
+  <div class="compare-stage side-by-side" id="compare-stage">
+    <div class="compare-empty" id="compare-empty">기기를 1개 이상 선택하세요</div>
+  </div>
+
+</div>
+<footer class="footer">
+  <div class="container">
+    실제 크기 시각화 · 신용카드(85.6mm)로 1회 보정 후 모든 페이지에서 공유됩니다
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function(){
+  const allDevices = [];
+  Object.keys(window.DEVICES).forEach(function(cat){
+    window.DEVICES[cat].forEach(function(d){
+      allDevices.push(Object.assign({}, d, { category: cat }));
+    });
+  });
+
+  const SLOTS = 2;
+  const DEFAULTS = ['iphone-16-pro', 'ipad-air-11'];
+
+  const controls = document.getElementById('compare-controls');
+  const stage = document.getElementById('compare-stage');
+  const modeBtns = document.querySelectorAll('.view-toggle button');
+
+  let selections = DEFAULTS.slice(0, SLOTS);
+  let mode = 'side';
+
+  // build select dropdowns
+  for (let i = 0; i < SLOTS; i++) {
+    const group = document.createElement('div');
+    group.className = 'compare-group';
+    const label = document.createElement('span');
+    label.className = 'compare-group-label';
+    label.textContent = '기기 ' + String.fromCharCode(65 + i);
+    const sel = document.createElement('select');
+    sel.dataset.slot = i;
+
+    const noneOpt = document.createElement('option');
+    noneOpt.value = '';
+    noneOpt.textContent = '— 비어 있음 —';
+    sel.appendChild(noneOpt);
+
+    Object.keys(window.DEVICES).forEach(function(cat){
+      const og = document.createElement('optgroup');
+      og.label = cat === 'iphone' ? 'iPhone' : (cat === 'ipad' ? 'iPad' : 'MacBook');
+      window.DEVICES[cat].forEach(function(d){
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+
+    sel.value = selections[i] || '';
+    sel.addEventListener('change', function(){
+      selections[parseInt(sel.dataset.slot)] = sel.value;
+      render();
+    });
+
+    group.appendChild(label);
+    group.appendChild(sel);
+    controls.appendChild(group);
+  }
+
+  modeBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      modeBtns.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      render();
+    });
+  });
+
+  function render(){
+    const picked = selections
+      .map(function(id){ return id ? window.DEVICE_INDEX[id] : null; })
+      .filter(Boolean);
+
+    stage.innerHTML = '';
+    stage.classList.remove('side-by-side', 'overlay');
+
+    if (picked.length === 0) {
+      stage.classList.add('side-by-side');
+      const empty = document.createElement('div');
+      empty.className = 'compare-empty';
+      empty.textContent = '기기를 1개 이상 선택하세요';
+      stage.appendChild(empty);
+      return;
+    }
+
+    if (mode === 'side') {
+      stage.classList.add('side-by-side');
+      picked.forEach(function(d){
+        stage.appendChild(buildItem(d, false));
+      });
+    } else {
+      stage.classList.add('overlay');
+      const wrap = document.createElement('div');
+      wrap.className = 'compare-overlay-wrap';
+      // size the wrap to the largest device
+      const px = window.SizeApp.getPxPerMM();
+      let maxW = 0, maxH = 0;
+      picked.forEach(function(d){
+        const w = (d.category === 'macbook' ? d.bodyW : d.w) * px;
+        const h = (d.category === 'macbook' ? d.bodyH : d.h) * px;
+        if (w > maxW) maxW = w;
+        if (h > maxH) maxH = h;
+      });
+      wrap.style.width = (maxW + 80) + 'px';
+      wrap.style.height = (maxH + 80) + 'px';
+
+      // sort largest first so smaller ones render on top
+      const sorted = picked.slice().sort(function(a, b){
+        const aArea = (a.category === 'macbook' ? a.bodyW * a.bodyH : a.w * a.h);
+        const bArea = (b.category === 'macbook' ? b.bodyW * b.bodyH : b.w * b.h);
+        return bArea - aArea;
+      });
+      sorted.forEach(function(d){
+        wrap.appendChild(buildItem(d, true));
+      });
+      stage.appendChild(wrap);
+
+      // build legend
+      const legend = document.createElement('div');
+      legend.className = 'compare-legend';
+      picked.forEach(function(d){
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = '<span class="legend-dot"></span>' + d.name;
+        legend.appendChild(item);
+      });
+      stage.appendChild(legend);
+    }
+  }
+
+  function buildItem(d, isOverlay){
+    const item = document.createElement('div');
+    item.className = 'compare-item';
+    const view = (d.category === 'macbook') ? 'body' : 'front';
+    item.appendChild(window.SizeApp.renderDevice(d, { view: view }));
+    if (!isOverlay) {
+      const label = document.createElement('div');
+      label.className = 'label';
+      const wDim = d.category === 'macbook' ? d.bodyW : d.w;
+      const hDim = d.category === 'macbook' ? d.bodyH : d.h;
+      label.innerHTML = '<strong>' + d.name + '</strong>'
+        + window.SizeApp.formatDim(wDim, 1) + ' × ' + window.SizeApp.formatDim(hDim, 1)
+        + ' · ' + window.SizeApp.formatWeight(d.weight);
+      item.appendChild(label);
+    }
+    return item;
+  }
+
+  window.SizeApp.initCalBanner('.cal-banner');
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>실제 크기 비교 — iPhone, iPad, MacBook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">Size <em>at scale</em></a>
+    <div class="nav-links">
+      <a href="index.html" class="active">홈</a>
+      <a href="iphone.html">iPhone</a>
+      <a href="ipad.html">iPad</a>
+      <a href="macbook.html">MacBook</a>
+      <a href="compare.html">비교</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container-narrow">
+
+  <header class="page-head">
+    <span class="eyebrow">Actual size · 1:1</span>
+    <h1>화면에서<br><em>실제 크기</em>로 보세요</h1>
+    <p class="lede">신용카드 한 장으로 모니터를 보정하고, iPhone · iPad · MacBook을 1:1 크기로 비교해 봅니다.</p>
+  </header>
+
+  <section id="calibrate">
+    <div style="text-align:center; margin-bottom:32px;">
+      <p class="section-title serif">먼저, 신용카드로 화면을 보정합니다</p>
+      <p class="section-sub">실제 카드를 모니터에 가져다 대고, 슬라이더로 가로폭을 정확히 일치시켜 주세요. 모든 신용카드는 가로 85.6mm입니다.</p>
+    </div>
+
+    <div class="cal-stage">
+      <div id="cal-card">
+        <div class="brand-bar"></div>
+        <div class="chip"></div>
+        <div class="strip"></div>
+      </div>
+    </div>
+
+    <div class="cal-controls">
+      <div class="slider-wrap">
+        <span class="slider-icon">−</span>
+        <input type="range" id="cal-slider" min="180" max="800" step="1">
+        <span class="slider-icon">+</span>
+      </div>
+      <div class="readout">
+        표시 폭 <strong id="px-out">324</strong>px = <strong>85.6 mm</strong>
+        &nbsp;·&nbsp; 1mm ≈ <strong id="ratio-out">3.79</strong>px
+      </div>
+      <div class="save-pulse" id="save-pulse">
+        <span class="dot"></span>
+        보정값이 저장되었습니다
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div style="text-align:center; margin-bottom:32px;">
+      <p class="section-title serif">기기를 골라보세요</p>
+      <p class="section-sub">보정값은 모든 페이지에서 자동으로 적용됩니다.</p>
+    </div>
+
+    <div class="tiles">
+      <a class="tile" href="iphone.html">
+        <div class="tile-eyebrow">Phone</div>
+        <h3>iPhone</h3>
+        <p>16 / Plus / Pro / Pro Max — 손에 잡히는 크기 비교</p>
+        <span class="tile-arrow">실제 크기 보기</span>
+      </a>
+
+      <a class="tile" href="ipad.html">
+        <div class="tile-eyebrow">Tablet</div>
+        <h3>iPad</h3>
+        <p>iPad Pro · Air의 11" / 13" 두 가지 크기</p>
+        <span class="tile-arrow">실제 크기 보기</span>
+      </a>
+
+      <a class="tile" href="macbook.html">
+        <div class="tile-eyebrow">Laptop</div>
+        <h3>MacBook</h3>
+        <p>Air 13" / 15", Pro 14" / 16" 풋프린트와 화면</p>
+        <span class="tile-arrow">실제 크기 보기</span>
+      </a>
+
+      <a class="tile" href="compare.html">
+        <div class="tile-eyebrow">Side-by-side</div>
+        <h3>한눈에 비교</h3>
+        <p>여러 기기를 나란히 또는 겹쳐서 비교</p>
+        <span class="tile-arrow">비교하기</span>
+      </a>
+    </div>
+  </section>
+
+</div>
+<footer class="footer">
+  <div class="container">
+    실제 크기 시각화 · 신용카드(85.6mm)로 1회 보정 후 모든 페이지에서 공유됩니다
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+window.SizeApp.initCalibrator({
+  card: document.getElementById('cal-card'),
+  slider: document.getElementById('cal-slider'),
+  pxOut: document.getElementById('px-out'),
+  ratioOut: document.getElementById('ratio-out'),
+  savePulse: document.getElementById('save-pulse'),
+});
+</script>
+</body>
+</html>

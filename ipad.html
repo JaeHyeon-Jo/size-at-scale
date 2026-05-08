@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iPad 실제 크기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">Size <em>at scale</em></a>
+    <div class="nav-links">
+      <a href="index.html">홈</a>
+      <a href="iphone.html">iPhone</a>
+      <a href="ipad.html" class="active">iPad</a>
+      <a href="macbook.html">MacBook</a>
+      <a href="compare.html">비교</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container-narrow">
+
+  <header class="page-head">
+    <span class="eyebrow">iPad · actual size</span>
+    <h1><em>iPad</em>를<br>실제 크기로</h1>
+    <p class="lede">iPad Pro와 iPad Air, 11인치와 13인치의 차이를 손바닥처럼 가늠해 봅니다.</p>
+  </header>
+
+  <div class="cal-banner">
+    <span class="cal-banner-text">현재 보정값을 불러옵니다…</span>
+    <a class="cal-banner-link" href="index.html#calibrate">다시 보정하기 →</a>
+  </div>
+
+  <section>
+    <div class="model-row" id="model-picker"></div>
+
+    
+
+    <div class="stage" id="stage">
+      <div class="stage-inner" id="stage-inner"></div>
+      <div class="scroll-hint" id="scroll-hint"><span>↔</span> 좌우 스크롤</div>
+    </div>
+
+    <div class="specs" id="specs"></div>
+  </section>
+
+</div>
+<footer class="footer">
+  <div class="container">
+    실제 크기 시각화 · 신용카드(85.6mm)로 1회 보정 후 모든 페이지에서 공유됩니다
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function(){
+  const list = window.DEVICES.ipad;
+  const picker = document.getElementById('model-picker');
+  const stageInner = document.getElementById('stage-inner');
+  const stage = document.getElementById('stage');
+  const scrollHint = document.getElementById('scroll-hint');
+  const specs = document.getElementById('specs');
+
+  let current = list[0];
+
+  list.forEach(function(d){
+    const b = document.createElement('button');
+    b.className = 'chip-btn';
+    b.textContent = d.name;
+    b.dataset.id = d.id;
+    b.addEventListener('click', function(){ select(d); });
+    picker.appendChild(b);
+  });
+
+  function select(d){
+    current = d;
+    Array.prototype.forEach.call(picker.children, function(c){
+      c.classList.toggle('active', c.dataset.id === d.id);
+    });
+    render();
+  }
+
+  function render(){
+    const dev = Object.assign({}, current, { category: 'ipad' });
+    stageInner.innerHTML = '';
+    stageInner.appendChild(window.SizeApp.renderDevice(dev));
+
+    specs.innerHTML =
+      spec('가로', window.SizeApp.formatDim(current.w, 1)) +
+      spec('세로', window.SizeApp.formatDim(current.h, 1)) +
+      spec('두께', current.d.toFixed(1) + ' mm') +
+      spec('화면', current.display + '"') +
+      spec('무게', window.SizeApp.formatWeight(current.weight));
+
+    requestAnimationFrame(checkOverflow);
+  }
+
+  function spec(label, value){
+    return '<div class="spec"><span class="spec-label">'+label+'</span>'
+         + '<span class="spec-value serif">'+value+'</span></div>';
+  }
+
+  function checkOverflow(){
+    if (stage.scrollWidth > stage.clientWidth + 4) scrollHint.classList.add('show');
+    else scrollHint.classList.remove('show');
+  }
+
+  window.SizeApp.initCalBanner('.cal-banner');
+  select(current);
+  window.addEventListener('resize', checkOverflow);
+})();
+</script>
+</body>
+</html>
